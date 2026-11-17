@@ -1,10 +1,8 @@
 ---
 import { experience } from "../data/experience";
-import RolloutChart from "./RolloutChart.astro";
-import { simulate } from "../lib/rollout";
+import FanChart from "./FanChart.astro";
 
 const current = experience.find((r) => r.current);
-const { drift } = simulate(44);
 ---
 
 <header class="mx-auto max-w-5xl px-6 pt-20 pb-20 sm:pt-28">
@@ -24,44 +22,7 @@ const { drift } = simulate(44);
     <a href="/cv" class="button">Experience and education</a>
   </p>
 
-  <figure class="mt-16 sm:mt-20">
-    <RolloutChart steps={36} class="sm:hidden" />
-    <RolloutChart steps={44} class="hidden sm:block" />
-
-    <figcaption class="mt-5 grid gap-3 text-sm text-muted sm:grid-cols-[auto_1fr] sm:gap-10">
-      <span class="flex flex-wrap gap-x-5 gap-y-2">
-        <span class="flex items-center gap-2 text-fg"><i class="inline-block h-0.5 w-5 bg-fg"></i>Observed</span>
-        <span class="flex items-center gap-2 text-accent"><i class="inline-block h-0.5 w-5 bg-accent"></i>Model rollout</span>
-        <span class="flex items-center gap-2 text-accent"><i class="inline-block h-2.5 w-5 border-t-[1.5px] border-accent bg-accent/15"></i>Prediction error</span>
-      </span>
-      <span class="max-w-xl">
-        Hénon map. The rollout starts 10<sup>−6</sup> away from
-        the true state. The error stays invisible for {drift} steps, then
-        compounds. <a href="/projects/anchor" class="link">Anchor</a> is my
-        attempt at closing that gap.
-      </span>
-    </figcaption>
-  </figure>
+  <div class="mt-16 sm:mt-20">
+    <FanChart />
+  </div>
 </header>
-
-<script is:inline>
-  // Draw the chart when it scrolls into view, so it isn't over before anyone sees it.
-  (() => {
-    if (!("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-drawing");
-            io.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.4 },
-    );
-    document.querySelectorAll(".rollout").forEach((svg) => {
-      svg.dataset.animate = "";
-      io.observe(svg);
-    });
-  })();
-</script>

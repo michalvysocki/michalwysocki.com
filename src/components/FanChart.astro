@@ -1,0 +1,177 @@
+---
+import { fanGeometry, formatUncertainty, simulateFan, UNCERTAINTY } from "../lib/fan";
+
+const STEPS = 40;
+const sim = simulateFan(STEPS, UNCERTAINTY.default);
+const g = fanGeometry(sim);
+---
+
+<figure class="fan" data-steps={STEPS}>
+  <svg
+    viewBox={`0 0 ${g.W} ${g.EY}`}
+    class="fan-chart h-56 w-full overflow-visible sm:h-auto"
+    preserveAspectRatio="none"
+    role="img"
+    aria-labelledby="fan-caption"
+  >
+    <defs>
+      <clipPath id="fan-reveal">
+        <rect class="fan-reveal" x="0" y="-20" width={g.W} height={g.EY + 40} />
+      </clipPath>
+    </defs>
+    <line x1="0" x2={g.W} y1={g.EY} y2={g.EY} class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
+    <g clip-path="url(#fan-reveal)">
+      <path data-part="spreadArea" d={g.spreadArea} class="fill-accent" fill-opacity="0.16" />
+      <path
+        data-part="spreadLine"
+        d={g.spreadLine}
+        class="stroke-accent"
+        fill="none"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+      <path
+        data-part="fan"
+        d={g.fan}
+        class="stroke-accent"
+        fill="none"
+        stroke-opacity="0.35"
+        stroke-width="1"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+      <path
+        data-part="truth"
+        d={g.truth}
+        class="stroke-fg"
+        fill="none"
+        stroke-width="1.75"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+    </g>
+    <line
+      data-part="horizon"
+      x1={g.horizonX}
+      x2={g.horizonX}
+      y1="0"
+      y2={g.EY}
+      class="fan-horizon stroke-muted"
+      stroke-width="1"
+      stroke-dasharray="3 4"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+  <script is:inline>
+    // Hide the chart before first paint, so the reveal below doesn't flash the finished chart.
+    if ("IntersectionObserver" in window) document.currentScript.previousElementSibling.dataset.animate = "";
+  </script>
+
+  <div class="mt-6 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-[auto_1fr] sm:items-center">
+    <label for="fan-uncertainty" class="text-muted">Initial uncertainty</label>
+    <div class="flex items-center gap-4">
+      <input
+        id="fan-uncertainty"
+        type="range"
+        min={UNCERTAINTY.min}
+        max={UNCERTAINTY.max}
+        step="0.25"
+        value={UNCERTAINTY.default}
+        aria-valuetext={formatUncertainty(UNCERTAINTY.default)}
+        class="w-full max-w-xs accent-accent"
+      />
+      <output for="fan-uncertainty" data-part="value" class="w-16 shrink-0">
+        {formatUncertainty(UNCERTAINTY.default)}
+      </output>
+    </div>
+  </div>
+
+  <figcaption id="fan-caption" class="mt-5 grid gap-3 text-sm text-muted sm:grid-cols-[auto_1fr] sm:gap-10">
+    <span class="flex flex-wrap gap-x-5 gap-y-2">
+      <span class="flex items-center gap-2 text-fg"><i class="inline-block h-0.5 w-5 bg-fg"></i>True path</span>
+      <span class="flex items-center gap-2 text-accent"><i class="inline-block h-px w-5 bg-accent"></i>Predictions</span>
+      <span class="flex items-center gap-2 text-accent"><i class="inline-block h-2.5 w-5 border-t-[1.5px] border-accent bg-accent/15"></i>Spread</span>
+    </span>
+    <span class="max-w-xl">
+      Predictions of the Hénon map, each starting within the uncertainty of the
+      true state. Chaos widens the fan until the prediction says nothing:{" "}
+      <span aria-live="polite">here after <strong class="font-medium text-fg" data-part="horizonText">{sim.horizon} steps</strong>.</span>{" "}
+      <a href="/projects/anchor" class="link">Anchor</a> works on the harder case,
+      where the uncertainty comes from noisy, partial observations.
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import { fanGeometry, formatUncertainty, simulateFan } from "../lib/fan";
+
+  for (const fig of document.querySelectorAll<HTMLElement>(".fan")) {
+    const steps = Number(fig.dataset.steps);
+    const svg = fig.querySelector("svg")!;
+    const input = fig.querySelector<HTMLInputElement>("input")!;
+    const part = (name: string) => fig.querySelector(`[data-part="${name}"]`)!;
+
+    input.addEventListener("input", () => {
+      const u = Number(input.value);
+      const sim = simulateFan(steps, u);
+      const g = fanGeometry(sim);
+      for (const name of ["truth", "fan", "spreadLine", "spreadArea"] as const) {
+        part(name).setAttribute("d", g[name]);
+      }
+      part("horizon").setAttribute("x1", String(g.horizonX));
+      part("horizon").setAttribute("x2", String(g.horizonX));
+      part("horizonText").textContent = sim.horizon === steps ? `more than ${steps} steps` : `${sim.horizon} steps`;
+      part("value").textContent = formatUncertainty(u);
+      input.setAttribute("aria-valuetext", formatUncertainty(u));
+    });
+
+    // Reveal the chart once, when it scrolls into view.
+    if (svg.dataset.animate !== undefined) {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting) {
+            svg.classList.add("is-drawing");
+            io.disconnect();
+          }
+        },
+        { threshold: 0.4 },
+      );
+      io.observe(svg);
+    }
+  }
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .fan-chart[data-animate] .fan-reveal {
+      transform: scaleX(0);
+      transform-box: fill-box;
+      transform-origin: left;
+    }
+
+    .fan-chart[data-animate] .fan-horizon {
+      opacity: 0;
+    }
+
+    .fan-chart.is-drawing .fan-reveal {
+      animation: reveal 2.4s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+    }
+
+    .fan-chart.is-drawing .fan-horizon {
+      animation: appear 0.6s ease-out 2.2s forwards;
+    }
+  }
+
+  @keyframes reveal {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+</style>

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import opentype from "opentype.js";
 import sharp from "sharp";
-import { simulate } from "../src/lib/rollout.ts";
+import { simulateFan, UNCERTAINTY } from "../src/lib/fan.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const load = (p) => opentype.loadSync(path.join(root, "node_modules/@fontsource", p));
@@ -33,8 +33,9 @@ function text(fonts, str, x, y, size, tracking = 0) {
 const W = 1200, H = 630, P = 72;
 // The headline from src/components/Hero.astro, broken into lines by hand.
 const head = ["I build models that predict", "the physical world, and study", "where they stop being right."];
-const steps = 44;
-const { observed, rollout, drift } = simulate(steps);
+// The homepage fan at its default uncertainty.
+const steps = 40;
+const { truth, paths, horizon } = simulateFan(steps, UNCERTAINTY.default);
 const cx0 = P, cx1 = W - P, cy = 470, ch = 70;
 const px = (i) => cx0 + (i / steps) * (cx1 - cx0);
 const py = (v) => cy - (v / 1.4) * ch;
@@ -44,9 +45,9 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" v
   <rect width="${W}" height="${H}" fill="${C.bg}"/>
   <path d="${text(grotesk600, "Michał Wysocki", P, 104, 30, -0.01)}" fill="${C.fg}"/>
   ${head.map((l, i) => `<path d="${text(grotesk600, l, P - 3, 200 + i * 70, 64, -0.025)}" fill="${C.fg}"/>`).join("\n  ")}
-  <line x1="${px(drift)}" x2="${px(drift)}" y1="${cy - ch - 8}" y2="${cy + ch + 8}" stroke="${C.muted}" stroke-width="1.5" stroke-dasharray="4 5"/>
-  <path d="${line(rollout)}" fill="none" stroke="${C.accent}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="${line(observed)}" fill="none" stroke="${C.fg}" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="${px(horizon)}" x2="${px(horizon)}" y1="${cy - ch - 8}" y2="${cy + ch + 8}" stroke="${C.muted}" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <path d="${paths.map(line).join("")}" fill="none" stroke="${C.accent}" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="${line(truth)}" fill="none" stroke="${C.fg}" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="${text(grotesk400, "michalwysocki.com", P, 590, 24)}" fill="${C.muted}"/>
 </svg>
 `;

@@ -1,7 +1,7 @@
 ---
 title: "Anchor"
-subtitle: "Path consistency for latent world models"
-description: "A self-supervised mechanism that penalizes disagreement between horizon-conditioned direct prediction and autoregressive rollout, aimed at reducing compound error in latent rollouts. Designed as an importable component rather than a standalone architecture."
+subtitle: "Multi-step consistency targets for latent world models"
+description: "An auxiliary loss that pulls a world model's multi-step rollout toward targets anchored in real observations. The theory says when it is harmless and when it must help; the experiments so far confirm the theory and have not yet shown an advantage over the standard target."
 year: 2026
 inProgress: true
 tags: ["world models", "self-supervised learning"]
@@ -12,72 +12,87 @@ featured: true
 order: 1
 ---
 
+## The problem
+
+A latent world model with a one-step dynamics model is rolled out by feeding its
+own predictions back in. When its latent does not summarize the history (a
+Markov gap), the rollout drifts: a small error at one step becomes the input to
+the next. Partial observation, observation noise and hidden state all
+open such a gap.
+
 ## The mechanism
 
-Anchor is a self-supervised consistency objective for latent world models. A model
-can reach the same future latent state in two ways: by applying its one-step
-dynamics repeatedly, or by predicting directly at a chosen horizon. Anchor
-penalizes disagreement between those two paths, using a stop-gradient target so
-the predictions cannot simply collapse toward each other.
+Anchor is an auxiliary loss that pulls the *k*-step rollout toward targets
+anchored in real observations. There are two kinds of target. The Monte Carlo
+target is the encoded true future, the one TD-MPC and SPR already use. The
+bootstrapped target is the model's own rollout started from a later observation.
+Anchor mixes them over anchor points, with weights chosen from their estimated
+bias and variance. Every target sits under a stop-gradient.
 
-It is designed as a component, not an architecture — something to add to an
-existing latent world model rather than a model to adopt wholesale.
+This is a change from the first version, which compared a direct
+horizon-conditioned predictor with the rollout. That version failed in an
+instructive way: with the state fully observed, direct prediction was worse than
+rollout at every horizon, so there was nothing to anchor to. Direct prediction
+wins only under a Markov gap, and the mechanism was rebuilt around that gap.
 
-## Why it might help
+## What the theory says
 
-Latent world models are accurate over short horizons and degrade over long ones.
-A small error in one predicted state becomes the input to the next, so errors
-compound and the rollout drifts away from the trajectory the real environment
-would produce. Direct horizon-conditioned prediction does not compound in the same
-way, which makes it a candidate reference signal for the rollout.
+- **Harmless when there is nothing to fix.** If the latent is Markov and the
+  target is under stop-gradient, the one-step optimum stays a fixed point for
+  any strength of the loss. Without the stop-gradient it moves.
+- **Helps when there is.** Under a Markov gap, a small Anchor term strictly
+  improves the rollout at every horizon beyond the first. Proved for a noisy
+  AR(1) process so far.
+- **A critic measures the bias.** A head regressing the gap between the rollout
+  and its target measures the rollout's bias without the noise of the target.
+  This is what sets the mixture weights.
 
-## What the first experiment showed
+Every statement has a numerical check in the repository; all 166 pass.
 
-It didn't work, and the reason turned out to be more interesting than the
-mechanism.
+## What the experiments showed
 
-The first environment, ToyStateWorld, was built on the Hénon map with the state
-fully observable — deliberately minimal, so the behaviour of the mechanism could
-be isolated. A direct comparison across horizons k = 1 to 25 showed direct
-prediction performing **worse** than autoregressive rollout at every horizon,
-with no crossover anywhere in the range.
+**On the Hénon map** (e01b, after correcting the design errors of e01): short
+horizons and a small loss weight do no harm, but no fixed weight helps in the
+partially observed case without harming the fully observed one. The gains at
+safe weights were within a few percent.
 
-That is the opposite of what Anchor needs. If direct prediction is never the
-better of the two paths, there is nothing for the rollout to be anchored to.
+**On linear-Gaussian systems** (e02), where the optimum is known exactly, the
+theory predicted the gain of every trained variant to the third decimal, before
+training. The critic tracked the rollout bias (Spearman 0.96, against 0.52 for
+the raw residual). The bias–variance mixture never fell behind the better of the
+two targets by more than 0.2%, but it did not beat the Monte Carlo target
+anywhere. In a stable linear system the variance of that target does not matter,
+so choosing it was the right answer.
 
-The explanation is structural rather than a matter of tuning. For a
-well-specified model class with full observability, autoregressive rollout is
-asymptotically the stronger estimator. Direct prediction wins only under Markov
-misspecification — partial observability, observation noise, or hidden state.
-ToyStateWorld was designed to eliminate exactly those conditions, so it also
-eliminated the conditions under which the mechanism could help.
+So the method is safe and the theory holds where it can be checked exactly. Its
+advantage over the standard target is still open.
 
-Two smaller findings came out of the same round. For the direct predictor,
-adding a second hidden layer resolved a capacity bottleneck that increasing width
-had not. And one-hot encoding of the horizon outperformed scalar normalization,
-which had been letting the horizon signal interfere with state-space capacity in
-the shared network.
+## Now
 
-## Next
+e03 moves to the Hénon map with observation noise and a learned latent, where
+bootstrapped targets had an edge in e01b. It also tests a one-bit flag that tells
+the dynamics whether its input is an encoding or its own prediction; in the
+linear case that flag closed the whole gap in 32 of 32 configurations, in an
+analysis done after e02 rather than planned before it. The design, hypotheses
+and decision rules are written down and the size of the gap in each
+configuration is measured; the Anchor runs come next.
 
-The immediate step is to reintroduce the conditions the first environment removed:
-expose only one coordinate of the Hénon map, retrain both predictors, and check
-whether a crossover appears in the drift curves. Only if it does is there a reason
-to implement the consistency loss itself.
+Alongside it, a set of exploratory pilots found that observation-space targets
+keep information up to the trained horizon and lose it in the next step, while
+latent-space targets trade some accuracy inside that horizon for information
+beyond it. That is one system and is labelled exploratory until a planned
+experiment confirms it.
 
-Beyond that, the intended progression is toward Point Maze and Push-T, where
-latent consistency can be evaluated against planning performance rather than
-prediction error alone.
+## How the work is run
 
-## Related work
-
-[DPWM](https://arxiv.org/abs/2608.07420) arrives at the same theoretical
-conditions from a different direction, and confirms when direct prediction should
-be expected to outperform rollout. The open question Anchor is aimed at is
-narrower: whether consistency between the two paths can be used as a training
-signal, rather than choosing between them.
+Every experiment has a README written before it runs: hypotheses, decision
+criteria and a design review, then the result and the conclusion. Where the
+theory allows, predictions are recorded before training. Changes made after
+seeing data are marked as such. A paper draft is in progress alongside.
 
 ## Implementation
 
-PyTorch, with a centralized configuration and fixed seeds for reproducible
-comparison. Code is linked above.
+PyTorch, managed with uv. Environments, models, losses, metrics and statistics
+live in a shared library; each experiment keeps its own protocol. Runs record
+their commit, configuration and training curves, and every result is
+reproducible from its seeds. Code is linked above.

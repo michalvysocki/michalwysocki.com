@@ -24,7 +24,7 @@ src/
     projects/    one .mdx file per project — frontmatter + long-form write-up
   data/          structured data with no long-form content (experience, education)
   layouts/       Base.astro — head, metadata, nav, footer
-  lib/           rollout.ts — the Hénon simulation behind the homepage chart
+  lib/           fan.ts — the Hénon simulation behind the homepage chart
   pages/         routes: /, /projects, /projects/[slug], /cv, /about, 404
   styles/        global.css — design tokens in @theme
 public/          static assets served as-is (favicons, og.png, CNAME, robots.txt)

@@ -10,6 +10,6 @@ export const education: Study[] = [
     institution: "Rzeszów University of Technology",
     degree: "BSc (Eng.)",
     field: "Data Engineering and Analytics",
-    period: "2024 — 2028",
+    period: "2024 – 2028",
   },
 ];

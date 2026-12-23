@@ -4,22 +4,17 @@ import Section from "./Section.astro";
 ---
 
 <Section title="Education">
-  {
-    education.map((s) => (
-      <article class="entry py-8 first:pt-0 last:pb-0">
-        <div class="max-w-2xl">
-          <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.field}</h3>
-          <p class="text-base text-muted">
+  <div class="space-y-11">
+    {
+      education.map((s) => (
+        <article>
+          <h3 class="title-entry">{s.field}</h3>
+          <p class="text-xl leading-snug tracking-[-0.015em] text-muted sm:text-[1.375rem]">
             {s.degree}, {s.institution}
           </p>
-        </div>
-        <dl class="meta">
-          <div>
-            <dt>Period</dt>
-            <dd>{s.period}</dd>
-          </div>
-        </dl>
-      </article>
-    ))
-  }
+          <p class="mt-1 text-muted">{s.period}</p>
+        </article>
+      ))
+    }
+  </div>
 </Section>

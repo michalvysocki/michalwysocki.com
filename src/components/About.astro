@@ -3,20 +3,23 @@ import Section from "./Section.astro";
 ---
 
 <Section title="About" as="h1">
-  <div class="max-w-2xl space-y-5 font-serif text-lg leading-relaxed">
+  <div class="max-w-[60ch] space-y-5 text-lg leading-relaxed">
     <p>
       I'm an ML engineer working on autonomous systems, multimodal learning, and
       prediction from sensor data. I like working across the full span of a
-      problem — from data and experiments to evaluation and systems that
-      actually run — rather than focusing on the model alone.
+      problem, from data and experiments to evaluation and systems that
+      actually run, rather than focusing on the model alone.
     </p>
 
     <p>
       What draws me most is machine learning that tries to model the world, not
-      just classify static data. My research interests are world models,
-      representation learning, self-supervised learning, and long-horizon
-      prediction; <a href="/projects/anchor" class="link">Anchor</a> is where
-      most of that thinking currently goes. In the long term, I want to work
+      just classify static data. I work on it from three sides:{" "}
+      <a href="/projects/anchor" class="link">Anchor</a> studies how the
+      predictions of a world model fail over long horizons,{" "}
+      <a href="/projects/prism-ugv" class="link">PRISM-UGV</a> learns the motion
+      of a real ground robot, and{" "}
+      <a href="/projects/latentrt" class="link">LatentRT</a> is a runtime for
+      running such models on small hardware. In the long term, I want to work
       where research turns into systems that operate beyond benchmarks.
     </p>
 

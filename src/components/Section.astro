@@ -1,4 +1,5 @@
 ---
+// Title in the left column, content in the right one.
 interface Props {
   title: string;
   as?: "h1" | "h2";
@@ -8,16 +9,15 @@ interface Props {
 const { title, as: Heading = "h2", id } = Astro.props;
 ---
 
-<section id={id} class="mx-auto max-w-5xl scroll-mt-8 px-6 py-14">
-  <Heading
-    class:list={[
-      "font-semibold tracking-[-0.02em]",
-      Heading === "h1" ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl",
-    ]}
-  >
-    {title}
-  </Heading>
-  <div class="mt-8">
+<section
+  id={id}
+  class:list={[
+    "frame columns-grid scroll-mt-8 gap-y-10",
+    Heading === "h1" ? "pt-16 lg:pt-24" : "pt-24 lg:pt-36",
+  ]}
+>
+  <Heading class={Heading === "h1" ? "title-page" : "title-section"}>{title}</Heading>
+  <div class:list={["min-w-0", Heading === "h1" && "lg:pt-3"]}>
     <slot />
   </div>
 </section>

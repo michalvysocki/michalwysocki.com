@@ -1,0 +1,47 @@
+---
+title: "LatentRT"
+subtitle: "A lightweight runtime for predictive world models"
+description: "A C11 engine meant to run learned dynamics models as many candidate rollouts on small hardware, from microcontrollers up. No heap, a fixed work budget per call, and the same result to the bit however the work is split. In early development."
+figure: "Illustration: each row is a candidate plan, each column a time step. Work can stop at any budget; the best finished row is the answer so far."
+year: 2026
+inProgress: true
+tags: ["embedded", "C", "world models"]
+links:
+  - label: "Code"
+    href: "https://github.com/michalvysocki/LatentRT"
+featured: true
+order: 3
+---
+
+## Why
+
+Planning with a world model means asking it the same question many times: if I
+take these actions, where do I end up? On a robot, that has to happen on small
+hardware, between other tasks, and stop when time runs out. General inference
+runtimes execute a network once. LatentRT is designed around the whole question.
+
+## The design
+
+- **A prediction job, not a tensor.** A job takes a starting state, a dynamics
+  model, a set of candidate action sequences, a horizon and a cost function. It
+  returns the best candidate.
+- **Work in small portions.** The application gives each call a budget and gets
+  control back. The result is identical to the bit however the work is split.
+- **An answer at any time.** The best finished candidate is available at every
+  point, even after the job is cancelled.
+- **No hidden memory.** There is no heap. The application provides one block,
+  whose size is known in advance.
+
+LatentRT only predicts. It never commands actuators; control and safety stay
+with the application.
+
+## Where it stands
+
+This is early work, before version 0.1. The public API is written as a draft
+contract. Model validation and the dense layer kernel, with ReLU and tanh, are
+implemented and tested. The job engine that runs the rollouts is not there yet,
+so there are no performance numbers to show.
+
+One command runs every check: three host builds, one of them with memory and
+undefined-behaviour sanitizers, a cross build for ARM Cortex-M4, and guards that
+reject heap allocation and accidental double precision.

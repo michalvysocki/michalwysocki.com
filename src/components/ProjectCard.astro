@@ -1,45 +1,42 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import ProjectArt from "./ProjectArt.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
   // h2 when the list sits directly under the page's h1
   as?: "h2" | "h3";
+  // Full-width picture with the text split over the two columns below it
+  wide?: boolean;
 }
 
-const { project, as: Heading = "h3" } = Astro.props;
+const { project, as: Heading = "h3", wide = false } = Astro.props;
 const { data } = project;
 ---
 
-<article class="entry py-10 first:pt-0">
-  <div class="group relative max-w-2xl">
-    <Heading class="text-2xl font-semibold tracking-[-0.015em]">
-      <a
-        href={`/projects/${project.id}`}
-        class="after:absolute after:inset-0 group-hover:text-accent transition-colors"
-      >
-        {data.title}
-      </a>
-    </Heading>
-    <p class="mt-1 text-base text-muted">{data.subtitle}</p>
-    <p class="mt-4 font-serif text-lg leading-relaxed">{data.description}</p>
+<article class:list={["group relative", wide && "lg:col-span-2"]}>
+  {
+    wide ? (
+      <>
+        <div class="hidden sm:block"><ProjectArt id={project.id} wide /></div>
+        <div class="sm:hidden"><ProjectArt id={project.id} /></div>
+      </>
+    ) : (
+      <ProjectArt id={project.id} />
+    )
+  }
+  <div class:list={["mt-5", wide && "columns-grid"]}>
+    <div class="text-xl leading-snug tracking-[-0.015em] sm:text-[1.375rem]">
+      <Heading class="font-medium">
+        <a
+          href={`/projects/${project.id}`}
+          class="transition-colors after:absolute after:inset-0 group-hover:text-accent"
+        >
+          {data.title}
+        </a>
+      </Heading>
+      <p class="text-muted">{data.subtitle}</p>
+    </div>
+    <p class:list={["mt-3 max-w-[60ch] text-muted", wide && "lg:mt-0"]}>{data.description}</p>
   </div>
-
-  <dl class="meta">
-    <div>
-      <dt>Status</dt>
-      <dd>{data.inProgress ? "In progress" : data.year}</dd>
-    </div>
-    <div>
-      <dt>Topics</dt>
-      <dd>{data.tags.join(", ")}</dd>
-    </div>
-    {
-      data.links.map((l) => (
-        <div>
-          <a href={l.href} class="button button-small">{l.label}</a>
-        </div>
-      ))
-    }
-  </dl>
 </article>

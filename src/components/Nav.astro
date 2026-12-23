@@ -8,10 +8,10 @@ const links = [
 const path = Astro.url.pathname;
 ---
 
-<nav class="mx-auto flex max-w-5xl items-baseline justify-between px-6 py-7">
-  <a href="/" class="text-base font-semibold tracking-[-0.01em]">Michał Wysocki</a>
+<nav class="frame flex items-center justify-between py-5">
+  <a href="/" class="font-medium">Michał Wysocki</a>
 
-  <div class="flex gap-6 text-base">
+  <div class="flex items-center gap-[1.125rem] sm:gap-7">
     {
       links.map((l) => (
         <a
@@ -19,12 +19,13 @@ const path = Astro.url.pathname;
           aria-current={path.startsWith(l.href) ? "page" : undefined}
           class:list={[
             "transition-colors hover:text-accent",
-            path.startsWith(l.href) ? "text-accent" : "text-muted",
+            path.startsWith(l.href) && "text-accent",
           ]}
         >
           {l.label}
         </a>
       ))
     }
+    <a href="#contact" class="button button-dark max-sm:hidden">Get in touch</a>
   </div>
 </nav>

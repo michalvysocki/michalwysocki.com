@@ -1,0 +1,61 @@
+---
+title: "PRISM-UGV"
+subtitle: "A learned motion model for a ground robot"
+description: "Predicts where a Clearpath Jackal will be two seconds from now. A small network that corrects a physical model brings the mean position error down from 12.9 cm to 2.1 cm on held-out recordings."
+figure: "Mean position error two seconds ahead, drawn to scale: 12.9 cm for ideal kinematics, 5.7 cm with delay and inertia, 2.1 cm with the learned correction."
+year: 2026
+inProgress: true
+tags: ["robotics", "motion prediction", "world models"]
+links:
+  - label: "Code"
+    href: "https://github.com/michalvysocki/prism-ugv"
+featured: true
+order: 2
+---
+
+## The goal
+
+PRISM-UGV is an experimental project on ground robot autonomy built around world
+models. Before a robot can plan with a model of the world, it needs a model of
+itself: what happens when it receives a command. That is the part that works
+today.
+
+## The motion model
+
+The model takes the last half second of motion and the commands the robot is
+about to receive, and predicts its position and heading over the next two
+seconds. It has two layers:
+
+- **Physics first.** Kinematics with command delay, inertia and turn scale,
+  fitted to data. A real robot does not reach the commanded speed at once.
+- **A small correction.** A GRU with 32 hidden units adjusts the velocities the
+  physics predicts. It starts at zero correction, so training begins from the
+  physical model.
+
+## Results
+
+Errors two seconds ahead on five test scenes, for windows where the robot moves:
+
+| Model | Mean position | Mean heading | 95th percentile |
+| --- | --- | --- | --- |
+| Ideal kinematics | 12.9 cm | 8.7° | 28.6 cm |
+| Delay and inertia | 5.7 cm | 3.8° | 13.8 cm |
+| With learned correction | 2.1 cm | 1.2° | 5.2 cm |
+
+Modelling the delay already removes more than half of the error. The network
+removes most of what is left.
+
+## The data
+
+The recordings come from NavWareSet: 21 scenes of a Jackal driving indoors.
+The pipeline downloads and verifies the original ROS bags, converts them to MCAP,
+pairs each odometry sample with the last command recorded before it, and flags
+pose jumps and stale commands. Scenes are assigned to training, validation or
+test as a whole, so no recording appears on both sides of the split.
+
+## What I don't know yet
+
+All recordings come from one robot in one building, and people who appear in the
+validation scenes also appear in the test scenes. Other floors, and commands
+unlike the recorded ones, are untested. The model has also only been measured on
+recordings; it has not driven anything. Closed-loop simulation is next.

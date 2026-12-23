@@ -2,14 +2,16 @@
 title: "Drone Audio Detection"
 subtitle: "Acoustic early warning, and where it breaks"
 description: "A Random Forest classifier on MFCC features with local inference, reaching strong held-out metrics that then failed on real recordings while misflagging ambient noise. The generalization gap, not the accuracy number, is the finding."
+figure: "Illustration: the harmonics of a passing drone in a spectrogram."
 year: 2026
 inProgress: false
+status: "Suspended, 2026"
 tags: ["audio ML", "sim-to-real", "embedded"]
 links: 
     - label: "Code"
-      href: "https://github.com/michalvysocki/drone-audio-detection"
-featured: true
-order: 2
+      href: "https://github.com/michalvysocki/Drone-Audio-Detection"
+featured: false
+order: 4
 ---
 
 ## The system
@@ -22,7 +24,7 @@ distributed detection network.
 
 ## The result that matters
 
-On held-out data the model looked good — ROC-AUC around 0.92, PR-AUC around 0.84.
+On held-out data the model looked good: ROC-AUC around 0.92, PR-AUC around 0.84.
 On real recordings it fell apart: it missed a DJI Mini 3 in most conditions,
 missed most drone clips pulled from YouTube, and raised alarms on ambient noise
 that contained no drone at all.
@@ -49,6 +51,6 @@ non-compete obligation makes continuing it outside that context inappropriate fo
 now.
 
 What exists is a trained and evaluated model with working local inference, and a
-documented account of where it breaks. The measurements that would close the gap —
-recordings at fixed distances, a confusable-sound class, cross-airframe validation
-— were scoped but not run.
+documented account of where it breaks. The measurements that would close the gap
+(recordings at fixed distances, a confusable-sound class, cross-airframe
+validation) were scoped but not run.

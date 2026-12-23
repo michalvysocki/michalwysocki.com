@@ -2,13 +2,15 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
-import Section from "../../components/Section.astro";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Projects — Michał Wysocki" description="Machine learning projects by Michał Wysocki — world models, acoustic drone detection, and retrieval systems.">
-  <Section title="Projects" as="h1">
-    {projects.map((p) => <ProjectCard project={p} as="h2" />)}
-  </Section>
+<Base title="Projects | Michał Wysocki" description="Machine learning projects by Michał Wysocki: world models, robot motion prediction, an inference runtime, and acoustic drone detection.">
+  <section class="frame pt-16 lg:pt-24">
+    <h1 class="title-page">Projects</h1>
+    <div class="columns-grid mt-12 gap-y-16 lg:mt-16 lg:gap-y-20">
+      {projects.map((p, i) => <ProjectCard project={p} as="h2" wide={i === 0} />)}
+    </div>
+  </section>
 </Base>

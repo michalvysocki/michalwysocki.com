@@ -1,7 +1,8 @@
 ---
 title: "Anchor"
 subtitle: "Multi-step consistency targets for latent world models"
-description: "An auxiliary loss that pulls a world model's multi-step rollout toward targets anchored in real observations. The theory says when it is harmless and when it must help; the experiments so far confirm the theory and have not yet shown an advantage over the standard target."
+description: "Auxiliary losses meant to keep a world model's rollout on track. In the largest experiment, 6,570 trained models, the simplest target closed nearly the whole gap in most settings and my extensions added nothing. I now study why predictions break just past the trained horizon."
+figure: "Illustration: rollouts tied back to observations inside the trained horizon, and spreading once it ends."
 year: 2026
 inProgress: true
 tags: ["world models", "self-supervised learning"]
@@ -20,20 +21,15 @@ Markov gap), the rollout drifts: a small error at one step becomes the input to
 the next. Partial observation, observation noise and hidden state all
 open such a gap.
 
-## The mechanism
+## The idea
 
 Anchor is an auxiliary loss that pulls the *k*-step rollout toward targets
-anchored in real observations. There are two kinds of target. The Monte Carlo
-target is the encoded true future, the one TD-MPC and SPR already use. The
-bootstrapped target is the model's own rollout started from a later observation.
-Anchor mixes them over anchor points, with weights chosen from their estimated
-bias and variance. Every target sits under a stop-gradient.
-
-This is a change from the first version, which compared a direct
-horizon-conditioned predictor with the rollout. That version failed in an
-instructive way: with the state fully observed, direct prediction was worse than
-rollout at every horizon, so there was nothing to anchor to. Direct prediction
-wins only under a Markov gap, and the mechanism was rebuilt around that gap.
+anchored in real observations. The simplest target is the true future itself,
+the Monte Carlo target that TD-MPC and SPR use. I added three things on top of
+it: bootstrapped targets that start the model's own rollout from a later
+observation, a mixture that weighs targets by estimated bias and variance, and a
+one-bit flag that tells the dynamics whether its input is an encoding or its own
+prediction.
 
 ## What the theory says
 
@@ -42,57 +38,57 @@ wins only under a Markov gap, and the mechanism was rebuilt around that gap.
   any strength of the loss. Without the stop-gradient it moves.
 - **Helps when there is.** Under a Markov gap, a small Anchor term strictly
   improves the rollout at every horizon beyond the first. Proved for a noisy
-  AR(1) process so far.
+  AR(1) process.
 - **A critic measures the bias.** A head regressing the gap between the rollout
   and its target measures the rollout's bias without the noise of the target.
-  This is what sets the mixture weights.
 
-Every statement has a numerical check in the repository; all 166 pass.
+Every statement has a numerical check in the repository; all 166 pass. On
+linear-Gaussian systems, where the optimum is known exactly, the theory
+predicted the gain of every trained variant to the third decimal, before
+training.
 
-## What the experiments showed
+## What the main experiment showed
 
-**On the Hénon map** (e01b, after correcting the design errors of e01): short
-horizons and a small loss weight do no harm, but no fixed weight helps in the
-partially observed case without harming the fully observed one. The gains at
-safe weights were within a few percent.
+The third experiment moved to a chaotic system with a learned latent: the Hénon
+map with observation noise. Hypotheses and decision rules were fixed before the
+runs. The final stage trained 6,570 models.
 
-**On linear-Gaussian systems** (e02), where the optimum is known exactly, the
-theory predicted the gain of every trained variant to the third decimal, before
-training. The critic tracked the rollout bias (Spearman 0.96, against 0.52 for
-the raw residual). The bias–variance mixture never fell behind the better of the
-two targets by more than 0.2%, but it did not beat the Monte Carlo target
-anywhere. In a stable linear system the variance of that target does not matter,
-so choosing it was the right answer.
+Most of my hypotheses failed. The plain Monte Carlo target closed 99 to 100% of
+the gap between the one-step model and the best direct prediction in most of the
+settings with a window encoder, and 85% in the one with the most noise and the
+shortest window. The flag, the
+bootstrapped targets, the mixture and the critic added nothing beyond it. They
+are not carried forward.
 
-So the method is safe and the theory holds where it can be checked exactly. Its
-advantage over the standard target is still open.
+That is a useful answer. Inside the trained horizon, the simple target is
+enough.
 
-## Now
+## Now: what happens past the horizon
 
-e03 moves to the Hénon map with observation noise and a learned latent, where
-bootstrapped targets had an edge in e01b. It also tests a one-bit flag that tells
-the dynamics whether its input is an encoding or its own prediction; in the
-linear case that flag closed the whole gap in 32 of 32 configurations, in an
-analysis done after e02 rather than planned before it. The design, hypotheses
-and decision rules are written down and the size of the gap in each
-configuration is measured; the Anchor runs come next.
+The main experiment says nothing about steps the model was not trained on, and
+that is where things break. In exploratory pilots on the Hénon map, a model
+trained on observation targets keeps its information up to the trained horizon
+and loses it within the next step or two. The break moves when the horizon
+moves. Training on latent targets costs some accuracy inside the horizon and
+keeps more information beyond it.
 
-Alongside it, a set of exploratory pilots found that observation-space targets
-keep information up to the trained horizon and lose it in the next step, while
-latent-space targets trade some accuracy inside that horizon for information
-beyond it. That is one system and is labelled exploratory until a planned
-experiment confirms it.
+I split that difference into its parts. Some of it is overconfidence: the
+predictions keep their amplitude after they stop being right. Some of it is
+information that is truly gone. On the Hénon map both are present, in
+proportions that depend on the horizon. On a linear system with memory, AR(2),
+the information is not lost and the whole late gap is overconfidence.
+
+One explanation is already set aside: the states the model reaches past the
+horizon are new to it, but that novelty is not linked to the harm. The next step
+is to find whether the information is lost in the latent state or in reading it
+out. These pilots are small, on two systems, and count as exploratory until a
+planned experiment confirms them.
 
 ## How the work is run
 
 Every experiment has a README written before it runs: hypotheses, decision
-criteria and a design review, then the result and the conclusion. Where the
-theory allows, predictions are recorded before training. Changes made after
-seeing data are marked as such. A paper draft is in progress alongside.
+criteria and a design review, then the result and the conclusion. Changes made
+after seeing data are marked as such. A paper draft is in progress alongside.
 
-## Implementation
-
-PyTorch, managed with uv. Environments, models, losses, metrics and statistics
-live in a shared library; each experiment keeps its own protocol. Runs record
-their commit, configuration and training curves, and every result is
-reproducible from its seeds. Code is linked above.
+The code is PyTorch, managed with uv. Runs record their commit, configuration
+and training curves, and results are reproducible from their seeds.

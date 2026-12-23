@@ -2,6 +2,7 @@
 title: "Doc"
 subtitle: "An AI teaching assistant that plans its own courses"
 description: "Describe what you want to learn, add your own notes and files, and Doc plans a course as a map of topics, then writes lessons and tasks, grades answers, and schedules reviews. FastAPI, PostgreSQL with pgvector, React, models through OpenRouter."
+figure: "Illustration: a course as a map, from the goal through modules to topics."
 year: 2026
 inProgress: true
 tags: ["LLM applications", "RAG", "adaptive learning"]
@@ -9,7 +10,7 @@ links:
     - label: "Code"
       href: "https://github.com/michalvysocki/doc"
 featured: false
-order: 3
+order: 5
 ---
 
 ## What it is
@@ -48,6 +49,13 @@ stays within a token budget.
 The stack is FastAPI with SQLAlchemy and Alembic, a React 19 frontend, and Docker
 Compose, with all models served through OpenRouter. Users log in and bring their
 own API key. Tests fake every model call and block real requests.
+
+**Security.** I audited the app for a university course and fixed what I found:
+stricter password rules and a lockout after repeated failed logins, security
+headers with a content security policy, length limits on every input, and error
+messages that no longer repeat submitted data. Text from files and the web is
+treated as untrusted, with a detector and prompt-level defences against
+injected instructions.
 
 ## What changed from the first version
 

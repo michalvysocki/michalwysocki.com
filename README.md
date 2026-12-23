@@ -24,7 +24,7 @@ src/
     projects/    one .mdx file per project — frontmatter + long-form write-up
   data/          structured data with no long-form content (experience, education)
   layouts/       Base.astro — head, metadata, nav, footer
-  lib/           fan.ts — the Hénon simulation behind the homepage chart
+  lib/           art.ts — the picture for each project, drawn at build time
   pages/         routes: /, /projects, /projects/[slug], /cv, /about, 404
   styles/        global.css — design tokens in @theme
 public/          static assets served as-is (favicons, og.png, CNAME, robots.txt)
@@ -35,12 +35,13 @@ scripts/         build-og.mjs — generates og.png and the favicons
 
 **A project** — create `src/content/projects/<slug>.mdx`. The filename becomes the
 URL. Frontmatter is validated against the schema in `src/content.config.ts`, so a
-missing or mistyped field fails the build. Set `featured: true` to show it on the
+missing or mistyped field fails the build. Each project also needs a picture in
+`src/lib/art.ts`, keyed by the same slug. Set `featured: true` to show it on the
 homepage; `order` controls sorting.
 
 **A role or degree** — append to `src/data/experience.ts` or
-`src/data/education.ts`. The entry shown in "Currently" block on
-the homepage is the one with 'current: true' value.
+`src/data/education.ts`. The role shown on the homepage is the one
+with `current: true`.
 
 **Design tokens** — colors and fonts live in the `@theme` block in
 `src/styles/global.css`. Change them there, not in component classes.

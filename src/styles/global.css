@@ -1,42 +1,47 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/source-serif-4/opsz.css";
-@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource-variable/host-grotesk";
 
 @theme {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
 
-  /* neutral paper, graphite ink, one ochre accent for "the model" */
-  --color-bg: #efefed;
-  --color-fg: #1c1d20;
-  --color-muted: #5f6267;
-  --color-accent: #8f5d10;
-  --color-line: #d8d8d4;
+  /* black on white; green, pink and red belong to the pictures, results and footer */
+  /* project pictures and the footer share one corner */
+  --radius-card: 14px;
 
-  /* the graphite footer */
-  --color-inverse-muted: #9b9ea4;
-  --color-inverse-accent: #d9a050;
+  --color-bg: #ffffff;
+  --color-fg: #0d0f0e;
+  --color-muted: #5d625f;
+  --color-surface: #eeefed;
+  --color-accent: #c8321e;
+  --color-green: #0f3b2d;
+  --color-pink: #f3c3d0;
+  --color-on-green: #bcd0c6;
 }
 
 html {
   scroll-behavior: smooth;
-  /* matches the footer, so overscrolling past the bottom stays graphite */
-  background-color: var(--color-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--color-pink);
+  color: var(--color-green);
 }
 
 :focus-visible {
@@ -45,111 +50,162 @@ body {
 }
 
 footer :focus-visible {
-  outline-color: var(--color-inverse-accent);
+  outline-color: var(--color-pink);
 }
 
 /* Components live in a layer so Tailwind utilities can still override them. */
 @layer components {
+  /* Page width and side margins */
+  .frame {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3.2vw, 3rem);
+  }
+
+  /* Two equal columns from 64rem; everything on the site aligns to them. */
+  .columns-grid {
+    display: grid;
+    column-gap: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .columns-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .title-display {
+    font-size: clamp(3.25rem, 9.2vw, 8.75rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .title-page {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.034em;
+  }
+
+  .title-section {
+    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+  }
+
+  .title-entry {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 40rem) {
+    .title-entry {
+      font-size: 1.375rem;
+    }
+  }
+
   .link {
-    color: var(--color-accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
-    transition: text-decoration-color 150ms;
+    transition: color 150ms;
   }
 
   .link:hover {
-    text-decoration-color: currentColor;
+    color: var(--color-accent);
   }
 
   .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.95rem;
-    border: 1px solid var(--color-fg);
-    border-radius: 3px;
-    font-size: 0.9375rem;
-    line-height: 1.25;
-    color: var(--color-fg);
+    display: inline-block;
+    padding: 0.625rem 1.125rem;
+    border-radius: 8px;
+    background-color: var(--color-surface);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
     transition:
       background-color 150ms,
       color 150ms;
   }
 
   .button:hover {
+    background-color: #dfe1de;
+  }
+
+  .button-dark {
     background-color: var(--color-fg);
     color: var(--color-bg);
   }
 
-  .button-small {
-    padding: 0.3rem 0.75rem;
-    font-size: 0.875rem;
+  .button-dark:hover {
+    background-color: var(--color-green);
   }
 
-  /* An entry is the main text with a column of facts beside it on wide screens. */
-  .entry {
-    display: grid;
-    gap: 1.25rem 5rem;
+  .button-pink {
+    background-color: var(--color-pink);
+    color: var(--color-green);
   }
 
-  @media (min-width: 64rem) {
-    .entry {
-      grid-template-columns: minmax(0, 1fr) 13rem;
-    }
+  .button-on-green {
+    background-color: rgb(255 255 255 / 0.11);
   }
 
-  /* Two facts side by side on narrow screens, links on their own row; a column on wide ones. */
-  .meta {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-content: start;
-    gap: 1rem 2rem;
-    font-size: 0.875rem;
-  }
-
-  .meta > :has(> .button) {
-    grid-column: 1 / -1;
-  }
-
-  .meta dt {
-    color: var(--color-muted);
-  }
-
-  @media (min-width: 64rem) {
-    .meta {
-      display: flex;
-      flex-direction: column;
-      padding-top: 0.4rem;
-    }
+  .button-pink:hover,
+  .button-on-green:hover {
+    background-color: var(--color-bg);
+    color: var(--color-green);
   }
 }
 
 .prose {
   --tw-prose-body: var(--color-fg);
   --tw-prose-headings: var(--color-fg);
-  --tw-prose-links: var(--color-accent);
+  --tw-prose-links: var(--color-fg);
   --tw-prose-bold: var(--color-fg);
-  --tw-prose-quotes: var(--color-muted);
-  --tw-prose-hr: var(--color-line);
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;
-  line-height: 1.7;
-  max-width: 66ch;
+  --tw-prose-bullets: var(--color-muted);
+  --tw-prose-th-borders: var(--color-surface);
+  --tw-prose-td-borders: var(--color-surface);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 500;
 }
 
 .prose h2,
 .prose h3 {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .prose h2 {
-  font-size: 1.375rem;
-  margin-top: 2.75rem;
-  margin-bottom: 0.75rem;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  margin-top: 3.25rem;
+  margin-bottom: 0.875rem;
+}
+
+.prose table {
+  font-size: 1rem;
+}
+
+.prose th {
+  font-weight: 500;
+}
+
+/* keep a number and its unit on one line */
+.prose td:not(:first-child) {
+  white-space: nowrap;
 }
 
 .prose code {
@@ -157,7 +213,7 @@ footer :focus-visible {
   font-weight: 500;
   padding: 0.1em 0.3em;
   border-radius: 3px;
-  background-color: var(--color-line);
+  background-color: var(--color-surface);
 }
 
 .prose code::before,
@@ -166,6 +222,7 @@ footer :focus-visible {
 }
 
 .prose a {
+  font-weight: 400;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }

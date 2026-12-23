@@ -1,47 +1,66 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import ProjectArt from "../../components/ProjectArt.astro";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects");
-  return projects.map((project) => ({
+  const projects = (await getCollection("projects")).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((project, i) => ({
     params: { slug: project.id },
-    props: { project },
+    // the last project leads back to the first
+    props: { project, next: projects[(i + 1) % projects.length] },
   }));
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const { Content } = await render(project);
 const { data } = project;
 ---
 
-<Base title={`${data.title} — Michał Wysocki`} description={data.description}>
-  <article class="entry mx-auto max-w-5xl px-6 pt-12 pb-16">
-    <div class="min-w-0">
-      <h1 class="text-4xl font-semibold tracking-[-0.025em] sm:text-5xl">{data.title}</h1>
-      <p class="mt-3 font-serif text-xl text-muted">{data.subtitle}</p>
+<Base title={`${data.title} | Michał Wysocki`} description={data.description}>
+  <article class="frame pt-16 lg:pt-24">
+    <h1 class="title-page">{data.title}</h1>
+    <p class="mt-3 max-w-[30ch] text-2xl leading-tight tracking-[-0.02em] text-balance text-muted sm:text-3xl">
+      {data.subtitle}
+    </p>
 
-      <div class="prose mt-10">
+    <figure class="mt-10 lg:mt-14">
+      <div class="hidden sm:block"><ProjectArt id={project.id} wide /></div>
+      <div class="sm:hidden"><ProjectArt id={project.id} /></div>
+      <figcaption class="mt-3 max-w-[70ch] text-balance text-[0.9375rem] text-muted">{data.figure}</figcaption>
+    </figure>
+
+    <div class="columns-grid mt-12 gap-y-12 lg:mt-20">
+      <dl class="space-y-5 lg:sticky lg:top-8 lg:self-start">
+        <div>
+          <dt class="text-muted">Status</dt>
+          <dd>{data.status ?? (data.inProgress ? "In progress" : data.year)}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Topics</dt>
+          <dd>{data.tags.join(", ")}</dd>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          {data.links.map((l) => <dd><a href={l.href} class="button">{l.label}</a></dd>)}
+        </div>
+      </dl>
+
+      <div class="prose min-w-0">
         <Content />
       </div>
     </div>
 
-    <dl class="meta order-first mt-2 lg:order-none lg:sticky lg:top-8 lg:self-start lg:pt-3">
-      <div>
-        <dt>Status</dt>
-        <dd>{data.inProgress ? "In progress" : data.year}</dd>
+    <nav class="columns-grid mt-20 lg:mt-28" aria-label="More projects">
+      <div class="lg:col-start-2">
+        <p class="text-muted">Next project</p>
+        <p class="title-section mt-1">
+          <a href={`/projects/${next.id}`} class="transition-colors hover:text-accent">{next.data.title}</a>
+        </p>
+        <p class="mt-1 text-xl leading-snug tracking-[-0.015em] text-muted">{next.data.subtitle}</p>
+        <p class="mt-6"><a href="/projects" class="button">All projects</a></p>
       </div>
-      <div>
-        <dt>Topics</dt>
-        <dd>{data.tags.join(", ")}</dd>
-      </div>
-      {
-        data.links.map((l) => (
-          <div>
-            <a href={l.href} class="button button-small">{l.label}</a>
-          </div>
-        ))
-      }
-    </dl>
+    </nav>
   </article>
 </Base>

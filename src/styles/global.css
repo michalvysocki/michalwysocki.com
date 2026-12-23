@@ -74,6 +74,20 @@ footer :focus-visible {
     }
   }
 
+  /* Project pages: a narrow column of facts left, a wide text column right that
+     ends at the right edge of the picture and stops at a readable width. */
+  .reading-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .reading-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(70%, 52rem));
+    }
+  }
+
   .title-display {
     font-size: clamp(3.25rem, 9.2vw, 8.75rem);
     font-weight: 500;
@@ -171,7 +185,7 @@ footer :focus-visible {
   --tw-prose-td-borders: var(--color-surface);
   font-size: 1.125rem;
   line-height: 1.6;
-  max-width: 64ch;
+  max-width: none;
 }
 
 .prose > :first-child {
@@ -193,6 +207,18 @@ footer :focus-visible {
   line-height: 1.2;
   margin-top: 3.25rem;
   margin-bottom: 0.875rem;
+}
+
+@media (min-width: 64rem) {
+  .prose {
+    font-size: 1.3125rem;
+    line-height: 1.55;
+  }
+
+  .prose h2 {
+    font-size: 1.875rem;
+    margin-top: 4rem;
+  }
 }
 
 .prose table {

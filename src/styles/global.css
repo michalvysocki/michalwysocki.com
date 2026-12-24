@@ -7,6 +7,9 @@
   --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
 
   /* black on white; green, pink and red belong to the pictures, results and footer */
+  /* size of the hero headline */
+  --display-size: clamp(3.25rem, 9.2vw, 8.75rem);
+
   /* project pictures and the footer share one corner */
   --radius-card: 14px;
 
@@ -88,8 +91,16 @@ footer :focus-visible {
     }
   }
 
+  /* Starts the hero text under the "I" of "Intelligence". 3.86 is the width of
+     "Machine " in ems of the headline; measure it again if the words change. */
+  @media (min-width: 64rem) {
+    .under-headline {
+      margin-left: calc(var(--display-size) * 3.86);
+    }
+  }
+
   .title-display {
-    font-size: clamp(3.25rem, 9.2vw, 8.75rem);
+    font-size: var(--display-size);
     font-weight: 500;
     line-height: 0.95;
     letter-spacing: -0.045em;

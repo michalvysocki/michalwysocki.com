@@ -14,7 +14,7 @@ const shown = achievements
   .slice(0, limit);
 ---
 
-<Section title="Achievements" id="achievements" half={limit !== undefined}>
+<Section title="Achievements" id="achievements">
   <div class="space-y-11">
     {
       shown.map((a) => (
@@ -23,7 +23,7 @@ const shown = achievements
           <p class="mt-0.5 text-accent">
             {a.result}, {a.year}
           </p>
-          <p class="mt-2 max-w-[72ch] text-muted">{a.summary}</p>
+          <p class="mt-2 max-w-[72ch] text-pretty text-muted">{a.summary}</p>
         </article>
       ))
     }

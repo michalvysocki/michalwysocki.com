@@ -74,8 +74,8 @@ footer :focus-visible {
     }
   }
 
-  /* Project pages: a narrow column of facts left, a wide text column right that
-     ends at the right edge of the picture and stops at a readable width. */
+  /* Text pages: a narrow column for a title or facts left, a wide text column
+     right that ends at the right edge of the picture and stops at a readable width. */
   .reading-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

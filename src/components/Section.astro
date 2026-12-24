@@ -4,15 +4,18 @@ interface Props {
   title: string;
   as?: "h1" | "h2";
   id?: string;
+  // Equal columns, to line up with the hero and the cards on the homepage
+  half?: boolean;
 }
 
-const { title, as: Heading = "h2", id } = Astro.props;
+const { title, as: Heading = "h2", id, half = false } = Astro.props;
 ---
 
 <section
   id={id}
   class:list={[
-    "frame columns-grid scroll-mt-8 gap-y-10",
+    "frame scroll-mt-8 gap-y-10",
+    half ? "columns-grid" : "reading-grid",
     Heading === "h1" ? "pt-16 lg:pt-24" : "pt-24 lg:pt-36",
   ]}
 >
